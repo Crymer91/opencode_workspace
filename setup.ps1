@@ -75,5 +75,38 @@ foreach ($dir in @('.opencode\skills', '.opencode\agent')) {
     }
 }
 
+# 5. Sync local skills to the global opencode config so they are available in every session
+Write-Step 'Syncing skills to global opencode config'
+$globalSkills = Join-Path $HOME '.config\opencode\skills'
+$skillsSource = Join-Path $repoRoot '.opencode\skills'
+if (Test-Path -LiteralPath $skillsSource) {
+    New-Item -ItemType Directory -Path $globalSkills -Force | Out-Null
+    $synced = 0
+
+    $skillDirs = @(Get-ChildItem -LiteralPath $skillsSource -Directory)
+    foreach ($skill in $skillDirs) {
+        $target = Join-Path $globalSkills $skill.Name
+        if (Test-Path -LiteralPath $target) {
+            Remove-Item -LiteralPath $target -Recurse -Force
+        }
+        Copy-Item -LiteralPath $skill.FullName -Destination $target -Recurse -Force
+        Write-Ok "synced global skill: $($skill.Name)"
+        $synced++
+    }
+
+    $flatSkills = @(Get-ChildItem -LiteralPath $skillsSource -File -Filter '*.md')
+    foreach ($skill in $flatSkills) {
+        Copy-Item -LiteralPath $skill.FullName -Destination (Join-Path $globalSkills $skill.Name) -Force
+        Write-Ok "synced global skill: $($skill.BaseName)"
+        $synced++
+    }
+
+    if ($synced -eq 0) {
+        Write-Note 'no skills found in .opencode\skills'
+    }
+} else {
+    Write-Note '.opencode\skills not found; nothing to sync'
+}
+
 Write-Step 'Done'
-Write-Host 'Restart opencode from this directory to load the config, skills, and agents.' -ForegroundColor Cyan
+Write-Host 'Restart opencode (or run /reload) to load the config, skills, and agents.' -ForegroundColor Cyan

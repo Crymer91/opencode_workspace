@@ -43,7 +43,14 @@ variable is set.
 
 ## Layout
 
-- `setup.ps1` / `setup.sh` — machine setup scripts (Windows / macOS / Linux)
-- `opencode.json` — opencode config (all tool permissions allowed)
-- `.opencode/skills/` — local skills
-- `.opencode/agent/` — local agents
+- `setup.ps1` / `setup.sh` - machine setup scripts (Windows / macOS / Linux)
+- `opencode.json` - opencode config (all tool permissions allowed)
+- `.opencode/skills/` - local skills; the setup scripts sync them to the global `~/.config/opencode/skills/` so they are available in every OpenCode session (including `umem-memory`)
+- `.opencode/agent/` - local agents
+
+## Global skills
+
+Running `setup.ps1 -SkipInstall` (Windows) or `./setup.sh --skip-install` copies every
+skill from `.opencode/skills/` into `~/.config/opencode/skills/`. After that the
+skills are discovered in any working directory, not only when OpenCode is started
+from this repository. Run `/reload` or restart OpenCode to pick up changes.
