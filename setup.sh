@@ -87,5 +87,31 @@ for dir in ".opencode/skills" ".opencode/agent"; do
     fi
 done
 
+# 5. Sync local skills to the global opencode config so they are available in every session
+step 'Syncing skills to global opencode config'
+GLOBAL_SKILLS="$HOME/.config/opencode/skills"
+SKILLS_SRC="$SCRIPT_DIR/.opencode/skills"
+mkdir -p "$GLOBAL_SKILLS"
+synced=0
+if [ -d "$SKILLS_SRC" ]; then
+    for skill_dir in "$SKILLS_SRC"/*/; do
+        [ -d "$skill_dir" ] || continue
+        name="$(basename "$skill_dir")"
+        rm -rf "$GLOBAL_SKILLS/$name"
+        cp -R "$skill_dir" "$GLOBAL_SKILLS/$name"
+        ok "synced global skill: $name"
+        synced=$((synced + 1))
+    done
+    for skill_file in "$SKILLS_SRC"/*.md; do
+        [ -f "$skill_file" ] || continue
+        cp "$skill_file" "$GLOBAL_SKILLS/$(basename "$skill_file")"
+        ok "synced global skill: $(basename "$skill_file" .md)"
+        synced=$((synced + 1))
+    done
+fi
+if [ "$synced" -eq 0 ]; then
+    note 'no skills found in .opencode/skills'
+fi
+
 step 'Done'
-printf '%sRestart opencode from this directory to load the config, skills, and agents.%s\n' "$CYAN" "$RESET"
+printf '%sRestart opencode (or run /reload) to load the config, skills, and agents.%s\n' "$CYAN" "$RESET"
